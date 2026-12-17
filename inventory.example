@@ -1,0 +1,5 @@
+[proxy]
+proxy-vm ansible_host=10.0.0.1 ansible_user=ubuntu
+
+[web]
+web-vm ansible_host=10.0.0.2 ansible_user=ubuntu

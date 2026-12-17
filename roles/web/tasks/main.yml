@@ -1,0 +1,37 @@
+---
+- name: Установка Docker и зависимостей
+  apt:
+    name:
+      - docker.io
+      - python3-docker
+    state: present
+    update_cache: yes
+
+- name: Запуск службы Docker
+  service:
+    name: docker
+    state: started
+    enabled: yes
+
+- name: Создание директории для контента сайта
+  file:
+    path: /opt/webapp
+    state: directory
+    mode: '0755'
+
+- name: Генерация index.html из шаблона
+  template:
+    src: index.html.j2
+    dest: /opt/webapp/index.html
+    mode: '0644'
+
+- name: Запуск контейнера с сайтом
+  docker_container:
+    name: web_app
+    image: nginx:alpine
+    state: started
+    restart_policy: always
+    published_ports:
+      - "{{ web_server_port }}:80"
+    volumes:
+      - /opt/webapp:/usr/share/nginx/html:ro

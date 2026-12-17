@@ -1,0 +1,20 @@
+---
+- name: Установка Nginx
+  apt:
+    name: nginx
+    state: present
+    update_cache: yes
+
+- name: Отключение дефолтного сайта Nginx
+  file:
+    path: /etc/nginx/sites-enabled/default
+    state: absent
+  notify: Reload Nginx
+
+- name: Настройка конфигурации прокси из шаблона
+  template:
+    src: nginx.conf.j2
+    dest: /etc/nginx/sites-enabled/proxy.conf
+    mode: '0644'
+    validate: 'sh -c "printf \"events{} http{ include %s; }\" > /tmp/nginx_test.conf && nginx -t -c /tmp/nginx_test.conf"'
+  notify: Reload Nginx

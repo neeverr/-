@@ -1,0 +1,29 @@
+---
+- name: Настройка Web-сервера (Docker)
+  hosts: web
+  become: yes
+  roles:
+    - web
+
+- name: Настройка Proxy-сервера (Nginx)
+  hosts: proxy
+  become: yes
+  roles:
+    - proxy
+
+- name: Проверка работы сайта через прокси
+  hosts: localhost
+  connection: local
+  gather_facts: no
+  tasks:
+    - name: HTTP-запрос на прокси и сверка версии
+      uri:
+        url: "http://{{ hostvars['proxy-vm']['ansible_host'] }}"
+        return_content: yes
+        status_code: 200
+      register: http_check
+      failed_when: "'Site version: ' + site_version not in http_check.content"
+
+    - name: Вывод результата проверки
+      debug:
+        msg: "Успех! Сайт доступен, версия {{ site_version }} подтверждена."
